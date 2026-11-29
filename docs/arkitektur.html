@@ -1,0 +1,300 @@
+<title>alihareth.se Arkitektur</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one calm reading column with a contents rail on wide screens; a spec you read top to bottom. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#14171c; --muted:#5b6370; --line:#dde1e7;
+  --accent:#2f4bd1; --accent-soft:#e7ebfb; --ok:#1f7a4d; --warn:#a4541a;
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --surface:#171a20; --fg:#e8eaee; --muted:#9aa3b2; --line:#2a2f38;
+  --accent:#8ea2ff; --accent-soft:#1d2440; --ok:#5fc795; --warn:#e3a06a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a20; --fg:#e8eaee; --muted:#9aa3b2; --line:#2a2f38;
+  --accent:#8ea2ff; --accent-soft:#1d2440; --ok:#5fc795; --warn:#e3a06a; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;padding-block:56px 96px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:32px 64px}nav.toc{position:static!important}}
+nav.toc{position:sticky;top:calc(24px + env(safe-area-inset-top, 0px));align-self:start;font-size:14px}
+nav.toc p{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+nav.toc a{color:var(--muted);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+@media (max-width:860px){nav.toc ol{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+main{min-width:0;max-width:720px}
+header.hero{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:8px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(36px,6vw,56px)/1.05 var(--display);letter-spacing:-.02em;margin:12px 0 16px;text-wrap:balance}
+h2{font:700 28px/1.2 var(--display);letter-spacing:-.01em;margin:64px 0 16px;text-wrap:balance;scroll-margin-top:24px}
+h2 .n{font:500 14px var(--mono);color:var(--muted);margin-right:10px;vertical-align:4px}
+h3{font:600 17px/1.3 var(--body);margin:28px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--muted);max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font:400 13px var(--mono);color:var(--muted);margin-top:20px}
+code{font:400 .88em var(--mono);background:var(--accent-soft);color:var(--fg);padding:1px 5px;border-radius:4px}
+pre{font:400 13px/1.6 var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+.why{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:20px 0;color:var(--fg)}
+.why strong{color:var(--accent)}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;margin:0 0 16px}
+.diagram pre.mermaid{border:0;padding:0;margin:0;background:none;text-align:center}
+.cap{font-size:13px;color:var(--muted);margin-top:-6px}
+.layers{display:grid;gap:10px;margin:16px 0}
+.layer{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.layer .k{font:700 22px/1 var(--display);color:var(--accent)}
+.layer h3{margin:0 0 4px}
+.layer p{margin:0;color:var(--muted);font-size:15px}
+.layer.key{border-color:var(--accent)}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-left:8px}
+ol.steps{list-style:none;margin:16px 0;padding:0;display:grid;gap:0}
+ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.steps .k{font:700 22px/1.2 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
+ol.steps li.mile .k{color:var(--ok)}
+ol.steps b{display:block;font-weight:600}
+ol.steps .learn{font-size:14.5px;color:var(--muted)}
+ol.steps .done{font:400 13px var(--mono);color:var(--fg);margin-top:4px}
+ol.steps .done::before{content:"klart när: ";color:var(--muted)}
+dl.gloss{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px 20px;margin:16px 0}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0;color:var(--muted)}
+@media (max-width:560px){dl.gloss{grid-template-columns:minmax(0,1fr);gap:2px}dl.gloss dd{margin-bottom:10px}}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin-bottom:4px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Innehåll">
+  <p>Innehåll</p>
+  <ol>
+    <li><a href="#mal">1 Mål</a></li>
+    <li><a href="#bild">2 Arkitekturen</a></li>
+    <li><a href="#stack">3 Stack</a></li>
+    <li><a href="#data">4 Datamodell</a></li>
+    <li><a href="#sidor">5 Sidor</a></li>
+    <li><a href="#floden">6 Dataflöden</a></li>
+    <li><a href="#sakerhet">7 Säkerhet</a></li>
+    <li><a href="#fel">8 Fel och tester</a></li>
+    <li><a href="#design">9 Design och drift</a></li>
+    <li><a href="#bygg">10 Byggordning</a></li>
+    <li><a href="#ord">11 Ordlista</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Spec · alihareth.se</div>
+  <h1>Så byggs din portfölj</h1>
+  <p class="lead">En Next.js-app i TypeScript på Vercel, med en Postgres-databas du skriver ren SQL mot och en adminpanel som bara du kommer in i. Du skriver koden. Det här är ritningen.</p>
+  <div class="meta"><span>2026-11-24</span><span>Next.js · TypeScript · Neon · Clerk</span><span>Struktur från norrsken.vc/portfolio</span></div>
+</header>
+
+<h2 id="mal"><span class="n">01</span>Mål</h2>
+<p><strong>För vem:</strong> en rekryterare som klickat på länken i ditt CV och stannar i 30 sekunder. Första målet är Operas sommarpraktik 2027 i Göteborg, som nämner TypeScript och antar löpande.</p>
+<ul>
+  <li>Sajten ska fungera även när din dator är avstängd. Den gamla körde på hemdatorn via en Cloudflare-tunnel och svarade med fel 530 så fort datorn var av.</li>
+  <li>Du lär dig <strong>TypeScript</strong> och <strong>SQL</strong> genom att bygga något riktigt.</li>
+  <li>Du skriver all kod. Claude förklarar, ställer frågor och granskar.</li>
+</ul>
+<p class="why"><strong>Klart när</strong> alihareth.se är uppe på Vercel, visar dina projekt, och du kan logga in och lägga till ett projekt utan att röra koden.</p>
+
+<h2 id="bild"><span class="n">02</span>Arkitekturen i en bild</h2>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  V[Besökare] --> P[alihareth.se på Vercel]
+  P --> PUB["Publika sidor<br/>/ och /projects/slug"]
+  P --> PX{proxy.ts}
+  PX -- "inte Ali" --> F[404]
+  PX -- "Ali" --> ADM["/admin"]
+  ADM --> SA["Server Action<br/>kollar ID igen + Zod"]
+  SA --> DB[(Neon Postgres)]
+  PUB -- "SELECT, cachat 5 min" --> DB
+  C[Clerk] -. inloggning .-> PX
+</pre></div>
+<p class="cap">Allt är en enda Next.js-app. Det finns inget separat API.</p>
+<p class="why"><strong>Varför inget API?</strong> Sidorna är Server Components som läser databasen direkt på servern. Adminformuläret anropar Server Actions, alltså TypeScript-funktioner som körs på servern. Mindre kod, och typerna håller hela vägen från formulär till databas.</p>
+
+<h2 id="stack"><span class="n">03</span>Stack och varför</h2>
+<div class="scroll"><table>
+<thead><tr><th>Del</th><th>Val</th><th>Varför</th></tr></thead>
+<tbody>
+<tr><td>Ramverk</td><td>Next.js App Router + TypeScript strikt</td><td>Mapparna är routningen. Server Components läser data utan API.</td></tr>
+<tr><td>Databas</td><td>Neon Postgres</td><td>Riktig SQL, gratisnivå, nycklar läggs in i Vercel automatiskt.</td></tr>
+<tr><td>Frågor</td><td>Ren SQL, inget ORM</td><td>Du ska lära dig SQL, inte ett ORM.</td></tr>
+<tr><td>Typgräns</td><td>Zod</td><td>Kontrollerar data utifrån och ger riktiga TypeScript-typer.</td></tr>
+<tr><td>Inloggning</td><td>Clerk</td><td>Det farligaste att bygga själv. Registrering avstängd.</td></tr>
+<tr><td>Utseende</td><td>Tailwind CSS</td><td>Snabb styling som ligger i koden.</td></tr>
+<tr><td>Tester</td><td>Vitest + Playwright</td><td>Logik respektive hela sidor i en riktig webbläsare.</td></tr>
+<tr><td>Drift</td><td>Vercel + GitHub</td><td>Varje push publiceras automatiskt.</td></tr>
+</tbody></table></div>
+
+<h2 id="data"><span class="n">04</span>Datamodell: <code>projects</code></h2>
+<p>En tabell. Ett case och en länk är samma sak som visas olika, precis som hos Norrsken.</p>
+<div class="scroll"><table>
+<thead><tr><th>Fält</th><th>Typ</th><th>Regel</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>uuid</td><td>genereras</td></tr>
+<tr><td><code>slug</code></td><td>text</td><td>måste finnas, <strong>unik</strong></td></tr>
+<tr><td><code>title</code>, <code>tagline</code></td><td>text</td><td>måste finnas</td></tr>
+<tr><td><code>category</code></td><td>enum web · ai · tool · student-org</td><td>måste finnas</td></tr>
+<tr><td><code>built_with</code></td><td>enum solo · team · claude-code</td><td>måste finnas</td></tr>
+<tr><td><code>status</code></td><td>enum live · in-progress · archived</td><td>måste finnas</td></tr>
+<tr><td><code>year</code></td><td>heltal</td><td>måste finnas</td></tr>
+<tr><td><code>featured</code></td><td>boolean</td><td>standard false</td></tr>
+<tr><td><code>featured_order</code></td><td>heltal</td><td>får vara tomt</td></tr>
+<tr><td><code>published</code></td><td>boolean</td><td>standard false, alltså utkast</td></tr>
+<tr><td><code>problem</code>, <code>solution</code></td><td>text, Markdown</td><td>får vara tomma</td></tr>
+<tr><td><code>url</code>, <code>repo_url</code></td><td>text</td><td>får vara tomma</td></tr>
+<tr><td><code>stack</code></td><td>text[]</td><td>standard tom lista</td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td>timestamptz</td><td>automatiskt, trigger på update</td></tr>
+</tbody></table></div>
+<h3>Regler du skriver själv i SQL</h3>
+<ul>
+  <li>Enum-typer, så att <code>'Live'</code> eller <code>'liv'</code> inte går att spara.</li>
+  <li><code>UNIQUE</code> på <code>slug</code>.</li>
+  <li><code>CHECK</code>: är <code>featured</code> sant måste <code>problem</code>, <code>solution</code> och <code>featured_order</code> finnas.</li>
+  <li>En trigger som sätter <code>updated_at</code> vid varje <code>UPDATE</code>.</li>
+</ul>
+<p class="why"><strong>Varför samma regel i både Zod och SQL?</strong> Zod ger ett tydligt felmeddelande i formuläret. Databasen är sista spärren om appen har en bugg. Hos Norrsken står både "Series B" och "series B" i datan, vilket är precis det en enum hade stoppat.</p>
+
+<h2 id="sidor"><span class="n">05</span>Sidor och routning</h2>
+<pre><code>app/
+├─ page.tsx                    /                  startsida
+├─ projects/[slug]/page.tsx    /projects/&lt;slug&gt;   casesida
+├─ admin/page.tsx              /admin             alla projekt inkl. utkast
+├─ admin/new/page.tsx          /admin/new
+├─ admin/[id]/edit/page.tsx    /admin/&lt;id&gt;/edit
+├─ sign-in/[[...sign-in]]/     /sign-in           länkas ingenstans
+├─ not-found.tsx               egen 404
+└─ error.tsx                   egen felsida
+proxy.ts                       spärrar /admin
+migrations/001_create_projects.sql</code></pre>
+<h3>Startsidan</h3>
+<ul>
+  <li><strong>Toppen:</strong> namn, en mening, mejl, LinkedIn, GitHub och CV.</li>
+  <li><strong>Utvalda:</strong> stora kort, <code>featured AND published</code>, sorterade på <code>featured_order</code>.</li>
+  <li><strong>Alla projekt:</strong> rader med filter på kategori, byggt med och status, nyast först.</li>
+</ul>
+<p class="why"><strong>Filtren ligger i URL:en</strong> (<code>/?category=web&amp;built=solo</code>), inte i React-state. Länken kan delas, bakåtknappen fungerar och filtret fungerar utan JavaScript.</p>
+<p>En rad utan case länkar direkt till projektets <code>url</code>. Ett utkast eller ett projekt utan case på <code>/projects/&lt;slug&gt;</code> ger 404. Casesidan visar titel, tagline, knappar, <em>Problem</em>, <em>Solution</em>, fakta och upp till tre projekt i samma kategori.</p>
+<p><strong>Tumregel:</strong> allt är Server Components tills något behöver <code>onClick</code> eller <code>useState</code>. Bara filterknapparna och Markdown-förhandsvisningen i admin behöver vara Client Components.</p>
+
+<h2 id="floden"><span class="n">06</span>Dataflöden</h2>
+<h3>När en besökare läser</h3>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant B as Besökare
+  participant N as Next.js server
+  participant D as Neon
+  B->>N: GET /?category=web
+  N->>N: färsk cache, under 5 min?
+  N->>D: SELECT ... WHERE published AND category = $1
+  D-->>N: rader, typ okänd
+  N->>N: Zod gör rader till Project[]
+  N-->>B: färdig HTML
+</pre></div>
+<p class="why"><strong>Typgränsen.</strong> Ren SQL ger tillbaka data som TypeScript inte vet något om. Zod kontrollerar varje rad och först därefter har du en riktig typ. Det är gränsen mellan osäker data utifrån och typad data i appen.</p>
+<h3>När du sparar i admin</h3>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant A as Ali
+  participant X as proxy.ts
+  participant S as Server Action
+  participant D as Neon
+  A->>X: /admin/new
+  X->>X: inloggad och ADMIN_USER_ID?
+  X-->>A: formuläret
+  A->>S: Spara
+  S->>S: kolla ID igen, Zod
+  S->>D: INSERT INTO projects ... parametriserat
+  D-->>S: ok eller CHECK-fel
+  S->>S: revalidatePath
+  S-->>A: tillbaka till /admin
+</pre></div>
+
+<h2 id="sakerhet"><span class="n">07</span>Säkerhet</h2>
+<p>En främling som skriver <code>alihareth.se/admin</code> får en vanlig 404. Bakom den ligger fyra oberoende lager.</p>
+<div class="layers">
+  <div class="layer"><div class="k">1</div><div><h3>proxy.ts ger 404</h3><p>Alla som inte är inloggade med ditt ID får "Page not found". Sidan ser ut att inte finnas.</p></div></div>
+  <div class="layer key"><div class="k">2</div><div><h3>Varje Server Action kollar ID igen <span class="tag">viktigast</span></h3><p>En Server Action är i praktiken en öppen URL som kan anropas förbi proxyn. Den måste skydda sig själv.</p></div></div>
+  <div class="layer"><div class="k">3</div><div><h3>Registrering avstängd</h3><p>Det finns bara ett Clerk-konto: ditt.</p></div></div>
+  <div class="layer"><div class="k">4</div><div><h3>Databasens regler</h3><p>Enums, CHECK och UNIQUE stoppar felaktig data även om allt annat fallerar.</p></div></div>
+</div>
+<h3>SQL-injektion</h3>
+<p>Filtren kommer från URL:en, och dit kan vem som helst skriva vad som helst, till exempel <code>?category=x'; DROP TABLE projects;--</code>. Därför skickas allt utifrån som parameter:</p>
+<pre><code>// Säkert: värdet skickas separat och kan aldrig bli SQL-kod
+sql`SELECT * FROM projects WHERE category = ${category}`</code></pre>
+<p>Du testar attacken mot din egen sajt i steg 6 och ser den misslyckas.</p>
+<h3>Hemligheter och Markdown</h3>
+<ul>
+  <li><code>DATABASE_URL</code>, Clerk-nycklar och <code>ADMIN_USER_ID</code> finns bara i Vercel och <code>.env.local</code>. <code>.gitignore</code> täcker dem från första commit.</li>
+  <li>Markdown renderas utan rå HTML, så en text kan aldrig köra script.</li>
+</ul>
+
+<h2 id="fel"><span class="n">08</span>Fel och tester</h2>
+<ul>
+  <li>Okänd slug eller utkast ger <code>notFound()</code> och en egen 404.</li>
+  <li>Databasen nere ger <code>error.tsx</code>, inte en vit skärm.</li>
+  <li>Valideringsfel visas vid rätt fält och det du skrivit finns kvar.</li>
+  <li><strong>Vitest:</strong> Zod-scheman, till exempel att ett utvalt projekt utan lösningstext stoppas.</li>
+  <li><strong>Playwright:</strong> startsidan laddar, ett filter fungerar, en casesida öppnas, <code>/admin</code> ger 404 utloggad.</li>
+  <li><strong><code>tsc</code> strikt och <code>next build</code></strong> körs i varje deploy. Kompilatorn är ditt första test.</li>
+</ul>
+
+<h2 id="design"><span class="n">09</span>Design och drift</h2>
+<p><strong>Riktning:</strong> redaktionell och lugn. Mycket luft, tydlig typografi, nästan svartvitt med en egen accentfärg. Strukturen lånas från Norrsken, men färger, typsnitt och logga är dina. Inga projektbilder i första versionen. Sajten är på engelska.</p>
+<ul>
+  <li>GitHub-repo kopplat till Vercel. Varje branch får en förhandsvisnings-URL.</li>
+  <li>Neon installeras via Vercel Marketplace. Nycklarna hämtas lokalt med <code>vercel env pull</code>.</li>
+  <li>I Cloudflare pekas <code>alihareth.se</code> och <code>www</code> om till Vercel med proxyn avstängd (grått moln). <code>dev.</code> och <code>designappen.</code> ligger kvar på tunneln.</li>
+</ul>
+
+<h2 id="bygg"><span class="n">10</span>Byggordning</h2>
+<p>Ordningen är vald så att något fungerar live redan efter steg 2. Gröna steg är milstolpar.</p>
+<ol class="steps">
+  <li><div class="k">0</div><div><b>TypeScript-grunder, 2 kvällar</b><span class="learn">typer, interface, union types, generics, async/await</span><div class="done">du kan förklara type Status = "live" | "archived"</div></div></li>
+  <li><div class="k">1</div><div><b>create-next-app + Tailwind, statisk startsida</b><span class="learn">App Router, komponenter</span><div class="done">startsidan syns på localhost</div></div></li>
+  <li class="mile"><div class="k">2</div><div><b>Deploy + domän</b><span class="learn">Vercel, DNS</span><div class="done">alihareth.se fungerar igen och CV-länken lever</div></div></li>
+  <li><div class="k">3</div><div><b>Neon + första migrationen för hand</b><span class="learn">CREATE TYPE, CREATE TABLE, UNIQUE, CHECK, trigger</span><div class="done">tabellen finns i Neon</div></div></li>
+  <li><div class="k">4</div><div><b>INSERT dina projekt och försök bryta reglerna</b><span class="learn">DML, constraints</span><div class="done">3+ projekt inlagda, ett regelbrott stoppat</div></div></li>
+  <li><div class="k">5</div><div><b>Startsidan läser databasen + Zod</b><span class="learn">SELECT, ORDER BY, typgränsen</span><div class="done">utvalda och lista kommer från databasen</div></div></li>
+  <li><div class="k">6</div><div><b>Filter via URL + injektionstest</b><span class="learn">WHERE, parametrisering</span><div class="done">filtren fungerar och attacken misslyckas</div></div></li>
+  <li><div class="k">7</div><div><b>Casesidan, 404, fler i samma kategori</b><span class="learn">dynamiska routes, LIMIT, notFound()</span><div class="done">/projects/wolf-of-chalmers fungerar</div></div></li>
+  <li><div class="k">8</div><div><b>Clerk + proxy med 404</b><span class="learn">autentisering, auktorisering</span><div class="done">/admin ger 404 när du är utloggad</div></div></li>
+  <li class="mile"><div class="k">9</div><div><b>Adminpanelen</b><span class="learn">Server Actions, INSERT, UPDATE, DELETE</span><div class="done">du lägger till ett projekt från webben</div></div></li>
+  <li><div class="k">10</div><div><b>Tester, felsidor, designfinish</b><span class="learn">kvalitet</span><div class="done">alla tester gröna i deploy</div></div></li>
+</ol>
+<p><strong>Utanför scope:</strong> bilder och video, blogg, flera språk, flera användare, sök.</p>
+
+<h2 id="ord"><span class="n">11</span>Ordlista</h2>
+<dl class="gloss">
+  <dt>App Router</dt><dd>Next.js sätt att routa, där mappar blir URL:er.</dd>
+  <dt>Server Component</dt><dd>Körs bara på servern och kan läsa databasen direkt.</dd>
+  <dt>Client Component</dt><dd>Har <code>"use client"</code> och körs i webbläsaren. Behövs för interaktivitet.</dd>
+  <dt>Server Action</dt><dd>En serverfunktion som ett formulär anropar. I praktiken en öppen URL som måste skydda sig själv.</dd>
+  <dt>Migration</dt><dd>En SQL-fil som ändrar databasens struktur. Körs i ordning och sparas i git.</dd>
+  <dt>Enum</dt><dd>En typ med ett fast antal tillåtna värden.</dd>
+  <dt>Constraint</dt><dd>En regel i databasen: UNIQUE, CHECK eller NOT NULL.</dd>
+  <dt>Parametriserad fråga</dt><dd>Värdet skickas separat från SQL-texten och kan aldrig tolkas som kod.</dd>
+  <dt>Zod</dt><dd>Validerar data när koden körs och ger TypeScript-typer.</dd>
+  <dt>Revalidering</dt><dd>Att säga åt Next.js att bygga om en cachad sida.</dd>
+  <dt>Defense in depth</dt><dd>Flera oberoende skydd, så att ett enda fel inte räcker.</dd>
+</dl>
+</main>
+</div>
